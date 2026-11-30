@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Physics-Informed Fourier Neural Operators for Unsupervised AC Optimal Power Flow with Augmented Lagrangian Training — article overview, reported results, and simulation code.">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>Physics-Informed Fourier Neural Operators for Unsupervised AC Optimal Power Flow with Augmented Lagrangian Training</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#top" aria-label="PI-FNO Methodology home"><span class="wordmark-mark" aria-hidden="true">P</span><span>PI-FNO <span class="wordmark-muted">/ METHODOLOGY</span></span></a>
+    <a class="top-link" href="code.html">View simulation code <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> RESEARCH ARTICLE · AC OPTIMAL POWER FLOW</p>
+      <h1 id="page-title" class="article-title">Physics-Informed Fourier Neural Operators for Unsupervised AC Optimal Power Flow with Augmented Lagrangian Training</h1>
+      <p class="author-line"><strong>R. M. Yousefi</strong> · <strong>A. S. Dobakhshari</strong><br>Faculty of Engineering, University of Guilan · Rasht, Iran</p>
+      <p class="hero-copy">PI-FNO combines global bus-to-bus Fourier mixing with Augmented Lagrangian training to improve AC-OPF feasibility while retaining single-forward-pass inference.</p>
+      <a class="primary-link" href="#workflow">Explore the method <span aria-hidden="true">↘</span></a>
+      <div class="hero-rule" aria-hidden="true"><span></span></div>
+      <p class="hero-note">Physics-informed learning <span>·</span> Fourier Neural Operator <span>·</span> Augmented Lagrangian</p>
+    </section>
+
+    <section class="abstract-section" aria-labelledby="abstract-title">
+      <p class="section-kicker">ABSTRACT</p>
+      <h2 id="abstract-title">Training with physics; inference in one pass.</h2>
+      <p>Fast AC optimal power flow matters for dispatch, market clearing, and security assessment. This article presents PI-FNO, which uses a Fourier Neural Operator for global bus coupling, bound-preserving outputs for generator and voltage limits, and an Augmented Lagrangian scheme during training for power-balance and branch thermal constraints. The model uses no solver or projection at inference. On four IEEE benchmark systems, the manuscript reports higher strict feasibility and a smaller cost gap than a soft-penalty FNO baseline. Feasibility remains empirical, not guaranteed.</p>
+    </section>
+
+    <section class="workflow-section" id="workflow" aria-labelledby="workflow-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">METHOD OVERVIEW</p>
+          <h2 id="workflow-title">From load scenario to dispatch</h2>
+        </div>
+        <a class="text-link" href="assets/pi-fno-methodology.png" target="_blank" rel="noopener">Open full-size figure <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="diagram-frame">
+        <img src="assets/pi-fno-methodology.png" alt="PI-FNO workflow diagram. Training sends unlabeled load scenarios through a Fourier Neural Operator and a bound-preserving output map, evaluates AC power-balance and branch-flow constraints, and uses an Augmented Lagrangian objective with gradient and per-scenario multiplier updates. Inference uses a trained PI-FNO in one forward pass without a solver, projection, or multiplier updates.">
+        <figcaption><span>FIG. 1</span> Training uses differentiable physics and per-scenario dual updates; inference is a single model pass.</figcaption>
+      </figure>
+    </section>
+
+    <section class="explain-section" aria-label="Training and inference explanation">
+      <article class="explain-card training-card">
+        <p class="section-kicker">01 / TRAINING</p>
+        <h2>Learn with the constraints in the loop.</h2>
+        <p>Bus-wise active and reactive loads, bus indicators, and position are encoded as model inputs. The Fourier Neural Operator mixes information globally across the bus axis, then its output map produces generator powers, voltage magnitudes, and angles.</p>
+        <p>A differentiable AC evaluation computes power-balance residuals and branch-flow violations. The Augmented Lagrangian combines these terms with normalized generation cost. Per-scenario multipliers and an adaptive penalty are updated during training, while a curriculum prioritizes feasibility before cost.</p>
+        <div class="card-foot"><span class="status-dot" aria-hidden="true"></span> No solver-generated labels used for training</div>
+      </article>
+      <article class="explain-card inference-card">
+        <p class="section-kicker">02 / INFERENCE</p>
+        <h2>Predict in one forward pass.</h2>
+        <p>For a new load scenario, the trained model directly returns the predicted dispatch and voltage state. Generator limits and voltage-magnitude bounds are built into the output parameterization, and the reference-bus angle is set by construction.</p>
+        <p>No optimizer, projection step, or multiplier update runs at inference. Power-balance and thermal feasibility are learned and assessed empirically; they are not guaranteed for every input.</p>
+      <div class="card-foot"><span class="status-dot blue-dot" aria-hidden="true"></span> Compact, solver-free inference path</div>
+      </article>
+    </section>
+
+    <section class="results-section" id="results" aria-labelledby="results-title">
+      <div class="results-heading">
+        <p class="section-kicker">RESULTS REPORTED IN THE ARTICLE</p>
+        <h2 id="results-title">PI-FNO improves feasibility across four IEEE systems.</h2>
+        <p>The study evaluates IEEE 14-, 30-, 57-, and 118-bus systems, with 40,000 scenarios per system and 6,000 held-out test scenarios.</p>
+      </div>
+      <div class="results-grid">
+        <article class="result-card"><p class="result-label">STRICT FEASIBILITY</p><p class="result-stat">68–82%</p><p>PI-FNO, versus 40–50% for the soft-penalty SP-FNO baseline.</p></article>
+        <article class="result-card"><p class="result-label">COST GAP TO IPOPT</p><p class="result-stat">0.095–0.155%</p><p>PI-FNO, compared with 0.26–0.39% for SP-FNO.</p></article>
+        <article class="result-card"><p class="result-label">IPOPT WARM-START</p><p class="result-stat">24–39%</p><p>Lower total solve time reported when PI-FNO predictions initialize IPOPT.</p></article>
+      </div>
+      <p class="results-note">These are manuscript-reported results from one training seed. Cost gaps are relative to IPOPT reference solutions, which are local optima. PI-FNO does not guarantee feasibility for every scenario; results describe the tested setup, not a general performance guarantee.</p>
+    </section>
+
+    <section class="source-section" id="simulation-code" aria-labelledby="source-title">
+      <div class="source-card">
+        <div class="source-copy">
+          <p class="section-kicker">REPRODUCIBLE RESEARCH</p>
+          <h2 id="source-title">Explore the simulation implementation.</h2>
+          <p>Browse the uploaded Python experiment script or download it to run in your own environment. This static website displays the source; it does not execute simulations.</p>
+        </div>
+        <div class="source-actions">
+          <a class="primary-link" href="code.html">View source <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="code/code.py" download>Download code.py <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="principles" aria-labelledby="principles-title">
+      <p class="section-kicker">DESIGN PRINCIPLES</p>
+      <h2 id="principles-title">Three ideas behind PI-FNO</h2>
+      <div class="principle-list">
+        <article><span class="principle-index">A</span><div><h3>Global bus coupling</h3><p>Spectral layers give the operator a global receptive field over bus features.</p></div></article>
+        <article><span class="principle-index">B</span><div><h3>Bounds by construction</h3><p>Sigmoid output maps encode generator and voltage limits directly in predictions.</p></div></article>
+        <article><span class="principle-index">C</span><div><h3>Adaptive constraint training</h3><p>Augmented-Lagrangian updates guide training toward power-balance and thermal constraints.</p></div></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><span>PI-FNO research article</span><span>Yousefi · Dobakhshari · University of Guilan</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse or download the PI-FNO simulation source code.">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>Simulation code | Physics-Informed Fourier Neural Operators for Unsupervised AC Optimal Power Flow with Augmented Lagrangian Training</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="index.html" aria-label="PI-FNO Methodology home"><span class="wordmark-mark" aria-hidden="true">P</span><span>PI-FNO <span class="wordmark-muted">/ SIMULATION CODE</span></span></a>
+    <a class="top-link" href="index.html">← Back to methodology</a>
+  </header>
+  <main class="code-main">
+    <section class="code-intro" aria-labelledby="code-title">
+      <p class="section-kicker">RESEARCH IMPLEMENTATION</p>
+      <h1 id="code-title">Simulation code</h1>
+      <p>This is the uploaded Python experiment script. The page displays the source as plain text and does not run it. Download the file to inspect or run it in a suitable local Python environment.</p>
+      <div class="code-warning"><strong>Paper protocol:</strong> The article reports 40,000 scenarios per system, 6,000 held out, and one training seed. The uploaded script has different defaults (<code>N_DATA = 10,000</code>, <code>EPOCHS = 450</code>, <code>N_SEEDS = 3</code>); do not assume those defaults reproduce the manuscript tables without aligning the data and settings.</div>
+      <div class="code-warning"><strong>Before running:</strong> The script also defaults to starting a real AC-OPF experiment (<code>RUN_REAL_OPF_AT_START = True</code>), with 20 generated cases and up to 1,500 training epochs per model. Review its settings and compute requirements first. GitHub Pages only hosts static files; it cannot run Python simulations.</div>
+      <div class="code-actions">
+        <a class="primary-link" href="code/code.py" download>Download code.py <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="code/code.py" target="_blank" rel="noopener">Open raw source <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <section class="code-frame" aria-label="Python source viewer">
+      <div class="code-toolbar"><span>code/code.py</span><span id="code-status" aria-live="polite">Loading source…</span></div>
+      <pre><code id="source">Loading code.py…</code></pre>
+    </section>
+    <noscript><p class="code-warning">JavaScript is needed to display the source preview. You can still <a href="code/code.py" download>download code.py</a>.</p></noscript>
+  </main>
+  <footer class="footer"><span>PI-FNO methodology</span><span>Source is displayed only; no simulation runs here.</span><a href="index.html">Back to methodology</a></footer>
+  <script>
+    const source = document.getElementById('source');
+    const status = document.getElementById('code-status');
+    fetch('code/code.py')
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      })
+      .then(text => {
+        source.textContent = text;
+        status.textContent = `${text.split('\n').length.toLocaleString()} lines · loaded as text`;
+      })
+      .catch(() => {
+        source.textContent = 'Could not load the source preview. Use the download or raw-source link above.';
+        status.textContent = 'Source preview unavailable';
+        status.classList.add('code-status-error');
+      });
+  </script>
+</body>
+</html>
